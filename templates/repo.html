@@ -1,0 +1,80 @@
+{{template "head" .}}
+<h1>Repository Deep-Dive</h1>
+<p class="muted">Q8: full profile of a single repo &mdash; contributors, languages, tags</p>
+
+<form method="get" class="filter-form">
+  <label for="id">Repository:</label>
+  <select id="id" name="id">
+    <option value="">-- choose one --</option>
+    {{range .Options}}
+      <option value="{{.ID}}">{{.Name}} ({{.Stars}}&#9733;)</option>
+    {{end}}
+  </select>
+  <button type="submit">Load</button>
+</form>
+
+{{if .Selected}}
+<section class="repo-info">
+  <h2>{{.Info.Name}}</h2>
+  <p>
+    <a href="{{.Info.URL}}" target="_blank" rel="noopener">{{.Info.URL}}</a>
+    &middot; {{.Info.Stars}}&#9733; &middot; {{.Info.Forks}} forks
+    &middot; License: <strong>{{.Info.License}}</strong>
+  </p>
+  <p>{{.Info.Description}}</p>
+
+  <h3>Tags</h3>
+  <p>
+    {{if .Tags}}
+      {{range .Tags}}<span class="tag-chip">{{.}}</span>{{end}}
+    {{else}}<em>no tags</em>{{end}}
+  </p>
+
+  <h3>Language breakdown</h3>
+  <div class="chart-wrap chart-pie"><canvas id="langPie"></canvas></div>
+  <table class="data">
+    <thead><tr>
+      <th>Language</th><th>Bytes</th><th>Files</th><th>Primary?</th>
+    </tr></thead>
+    <tbody>
+    {{range .Langs}}
+      <tr>
+        <td>{{.Language}}</td>
+        <td class="num">{{.ByteCount}}</td>
+        <td class="num">{{.Files}}</td>
+        <td>{{if .IsPrimary}}yes{{else}}&mdash;{{end}}</td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+
+  <h3>Top 10 contributors</h3>
+  <table class="data">
+    <thead><tr>
+      <th>Username</th><th>Commits</th><th>+ lines</th><th>&minus; lines</th>
+    </tr></thead>
+    <tbody>
+    {{range .Contribs}}
+      <tr>
+        <td>{{.Username}}</td>
+        <td class="num">{{.Commits}}</td>
+        <td class="num">{{.Added}}</td>
+        <td class="num">{{.Deleted}}</td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+</section>
+
+<script>
+  new Chart(document.getElementById('langPie'), {
+    type: 'pie',
+    data: {
+      labels: {{toJSON .Labels}},
+      datasets: [{ data: {{toJSON .Values}} }]
+    },
+    options: { responsive: true }
+  });
+</script>
+{{end}}
+{{template "foot" .}}

@@ -1,0 +1,62 @@
+{{template "head" .}}
+<h1>Top Repositories</h1>
+<p class="muted">Q1: most starred &middot; Q7: largest by lines of code</p>
+
+<section>
+  <h2>Top 10 by stars</h2>
+  <div class="chart-wrap"><canvas id="starChart"></canvas></div>
+  <table class="data">
+    <thead><tr>
+      <th>Repo</th><th>Stars</th><th>Forks</th><th>License</th><th>Primary language</th>
+    </tr></thead>
+    <tbody>
+    {{range .Top}}
+      <tr>
+        <td>{{.Name}}</td>
+        <td class="num">{{.Stars}}</td>
+        <td class="num">{{.Forks}}</td>
+        <td>{{.License}}</td>
+        <td>{{.Language}}</td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>Largest 15 by total lines of code</h2>
+  <table class="data">
+    <thead><tr>
+      <th>Repo</th><th>Files</th><th>Total lines</th>
+      <th>Code lines</th><th>Comment lines</th><th>Avg lines/file</th>
+    </tr></thead>
+    <tbody>
+    {{range .Big}}
+      <tr>
+        <td>{{.Name}}</td>
+        <td class="num">{{.NumFiles}}</td>
+        <td class="num">{{.TotalLines}}</td>
+        <td class="num">{{.CodeLines}}</td>
+        <td class="num">{{.CommentLines}}</td>
+        <td class="num">{{.AvgLinesPerFile}}</td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+</section>
+
+<script>
+  new Chart(document.getElementById('starChart'), {
+    type: 'bar',
+    data: {
+      labels: {{toJSON .Labels}},
+      datasets: [{
+        label: 'Stars',
+        data: {{toJSON .Stars}},
+        backgroundColor: '#2c7be5'
+      }]
+    },
+    options: { responsive: true, plugins:{legend:{display:false}} }
+  });
+</script>
+{{template "foot" .}}

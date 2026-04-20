@@ -1,0 +1,62 @@
+{{template "head" .}}
+<h1>Library Analytics</h1>
+<p class="muted">Q5: most imported libraries &middot; Q13: co-occurring libraries</p>
+
+<section>
+  <h2>Top 20 imported libraries</h2>
+  <div class="chart-wrap chart-tall"><canvas id="libChart"></canvas></div>
+  <table class="data">
+    <thead><tr>
+      <th>Library</th><th>Ecosystem</th>
+      <th>Imports</th><th>Files</th><th>Repos</th>
+    </tr></thead>
+    <tbody>
+    {{range .Libs}}
+      <tr>
+        <td>{{.Library}}</td>
+        <td>{{.Ecosystem}}</td>
+        <td class="num">{{.ImportCount}}</td>
+        <td class="num">{{.FilesUsingIt}}</td>
+        <td class="num">{{.ReposUsingIt}}</td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>Library co-occurrence (top 25 pairs)</h2>
+  <p class="muted">Pairs of libraries that appear together in the same source file.</p>
+  <table class="data">
+    <thead><tr>
+      <th>Library A</th><th>Library B</th><th>Ecosystem</th><th>Co-occurrences</th>
+    </tr></thead>
+    <tbody>
+    {{range .Pairs}}
+      <tr>
+        <td>{{.LibA}}</td>
+        <td>{{.LibB}}</td>
+        <td>{{.Ecosystem}}</td>
+        <td class="num">{{.Cooc}}</td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+</section>
+
+<script>
+  new Chart(document.getElementById('libChart'), {
+    type: 'bar',
+    data: {
+      labels: {{toJSON .Labels}},
+      datasets: [{ label: 'Import count',
+                   data: {{toJSON .Values}},
+                   backgroundColor: '#06b6d4' }]
+    },
+    options: {
+      indexAxis: 'y', responsive: true,
+      plugins:{legend:{display:false}}
+    }
+  });
+</script>
+{{template "foot" .}}

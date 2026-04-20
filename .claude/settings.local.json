@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(go version *)",
+      "Bash(go mod *)",
+      "Bash(go build *)",
+      "Bash(timeout 8 ./server.exe)",
+      "Bash(echo \"---exit:$?---\")",
+      "Bash(git init *)",
+      "Bash(git remote *)",
+      "Bash(git check-ignore *)"
+    ]
+  }
+}

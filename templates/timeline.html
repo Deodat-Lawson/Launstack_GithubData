@@ -1,0 +1,50 @@
+{{template "head" .}}
+<h1>Repository Timeline</h1>
+<p class="muted">Q11: repositories created per calendar year</p>
+
+<div class="chart-wrap chart-tall"><canvas id="timeline"></canvas></div>
+
+<table class="data">
+  <thead><tr>
+    <th>Year</th><th>Repos created</th>
+    <th>Avg stars</th><th>Total stars</th>
+  </tr></thead>
+  <tbody>
+  {{range .Years}}
+    <tr>
+      <td class="num">{{.Year}}</td>
+      <td class="num">{{.ReposCreated}}</td>
+      <td class="num">{{.AvgStars}}</td>
+      <td class="num">{{.TotalStars}}</td>
+    </tr>
+  {{end}}
+  </tbody>
+</table>
+
+<script>
+  new Chart(document.getElementById('timeline'), {
+    type: 'line',
+    data: {
+      labels: {{toJSON .Labels}},
+      datasets: [
+        { label: 'Repos created',
+          data:  {{toJSON .Created}},
+          borderColor: '#2c7be5', backgroundColor:'rgba(44,123,229,0.15)',
+          tension: 0.2, fill: true, yAxisID: 'y' },
+        { label: 'Total stars (right axis)',
+          data:  {{toJSON .TotalStars}},
+          borderColor: '#f59e0b', backgroundColor:'rgba(245,158,11,0.1)',
+          tension: 0.2, fill: false, yAxisID: 'y1' }
+      ]
+    },
+    options: {
+      responsive: true, interaction: { mode: 'index', intersect: false },
+      stacked: false,
+      scales: {
+        y:  { type: 'linear', position: 'left'  },
+        y1: { type: 'linear', position: 'right', grid: { drawOnChartArea: false } }
+      }
+    }
+  });
+</script>
+{{template "foot" .}}

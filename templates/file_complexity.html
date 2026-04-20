@@ -1,0 +1,20 @@
+{{template "head" .}}
+<h1>File Complexity</h1>
+<p class="muted">Q9: top 20 files by number of distinct library dependencies</p>
+
+<table class="data">
+  <thead><tr>
+    <th>Repo</th><th>File path</th><th>Lines</th><th># dependencies</th>
+  </tr></thead>
+  <tbody>
+  {{range .Files}}
+    <tr>
+      <td>{{.Repo}}</td>
+      <td><code>{{.FilePath}}</code></td>
+      <td class="num">{{.LineCount}}</td>
+      <td class="num">{{.Deps}}</td>
+    </tr>
+  {{end}}
+  </tbody>
+</table>
+{{template "foot" .}}

@@ -1,0 +1,21 @@
+{{template "head" .}}
+<section class="hero">
+  <h1>Code Data Enrichment Engine</h1>
+  <p class="subtitle">
+    A relational view over GitHub: repositories, folders, files,
+    contributors, libraries, licenses, languages and tags &mdash;
+    all joinable.  Pick a question below.
+  </p>
+</section>
+
+<section class="menu-grid">
+  {{range $i, $m := .Menu}}
+    <a class="menu-card" href="{{$m.Href}}">
+      <span class="menu-num">{{add1 $i}}</span>
+      <h3>{{$m.Title}}</h3>
+      <p>{{$m.Desc}}</p>
+      <span class="menu-queries">{{$m.Queries}}</span>
+    </a>
+  {{end}}
+</section>
+{{template "foot" .}}

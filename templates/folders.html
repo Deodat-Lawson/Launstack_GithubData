@@ -1,0 +1,22 @@
+{{template "head" .}}
+<h1>Folder Structure Analysis</h1>
+<p class="muted">Q14: folders holding the most files (with nesting depth)</p>
+
+<table class="data">
+  <thead><tr>
+    <th>Repo</th><th>Folder path</th>
+    <th>Depth</th><th># files</th><th>Total bytes</th>
+  </tr></thead>
+  <tbody>
+  {{range .Folders}}
+    <tr>
+      <td>{{.Repo}}</td>
+      <td><code>{{.FolderPath}}</code></td>
+      <td class="num">{{.Depth}}</td>
+      <td class="num">{{.NumFiles}}</td>
+      <td class="num">{{.TotalBytes}}</td>
+    </tr>
+  {{end}}
+  </tbody>
+</table>
+{{template "foot" .}}

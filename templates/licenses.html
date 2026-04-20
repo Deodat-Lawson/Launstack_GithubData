@@ -1,0 +1,54 @@
+{{template "head" .}}
+<h1>License Analytics</h1>
+<p class="muted">Q3: license distribution &middot; Q15: OSI vs non-OSI comparison</p>
+
+<section>
+  <h2>License distribution across repositories</h2>
+  <div class="chart-wrap chart-pie"><canvas id="pie"></canvas></div>
+  <table class="data">
+    <thead><tr><th>License (SPDX)</th><th>Name</th><th># repos</th><th>% of total</th></tr></thead>
+    <tbody>
+    {{range .Dist}}
+      <tr>
+        <td>{{.License}}</td>
+        <td>{{.Name}}</td>
+        <td class="num">{{.RepoCount}}</td>
+        <td class="num">{{.Pct}}%</td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>OSI-approved vs non-OSI vs unlicensed</h2>
+  <table class="data">
+    <thead><tr>
+      <th>Bucket</th><th># repos</th>
+      <th>Avg stars</th><th>Avg forks</th><th>Avg contributors</th>
+    </tr></thead>
+    <tbody>
+    {{range .Buckets}}
+      <tr>
+        <td>{{.Bucket}}</td>
+        <td class="num">{{.NumRepos}}</td>
+        <td class="num">{{.AvgStars}}</td>
+        <td class="num">{{.AvgForks}}</td>
+        <td class="num">{{if .AvgContribs.Valid}}{{.AvgContribs.Float64}}{{else}}&ndash;{{end}}</td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+</section>
+
+<script>
+  new Chart(document.getElementById('pie'), {
+    type: 'doughnut',
+    data: {
+      labels: {{toJSON .PieLabels}},
+      datasets: [{ data: {{toJSON .PieValues}} }]
+    },
+    options: { responsive: true }
+  });
+</script>
+{{template "foot" .}}

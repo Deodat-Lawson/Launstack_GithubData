@@ -1,0 +1,36 @@
+{{template "head" .}}
+<h1>Polyglot Contributors</h1>
+<p class="muted">Q10: contributors proficient in the most distinct languages</p>
+
+<div class="chart-wrap"><canvas id="pgChart"></canvas></div>
+
+<table class="data">
+  <thead><tr>
+    <th>Username</th><th># languages</th>
+    <th># repo-language pairs</th><th>Languages</th>
+  </tr></thead>
+  <tbody>
+  {{range .Rows}}
+    <tr>
+      <td>{{.Username}}</td>
+      <td class="num">{{.NumLanguages}}</td>
+      <td class="num">{{.RepoLangPairs}}</td>
+      <td>{{.Languages}}</td>
+    </tr>
+  {{end}}
+  </tbody>
+</table>
+
+<script>
+  new Chart(document.getElementById('pgChart'), {
+    type: 'bar',
+    data: {
+      labels: {{toJSON .Labels}},
+      datasets: [{ label: '# distinct languages',
+                   data: {{toJSON .Values}},
+                   backgroundColor: '#f97316' }]
+    },
+    options: { responsive: true, plugins:{legend:{display:false}} }
+  });
+</script>
+{{template "foot" .}}

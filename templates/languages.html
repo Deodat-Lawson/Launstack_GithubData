@@ -1,0 +1,66 @@
+{{template "head" .}}
+<h1>Language Analytics</h1>
+<p class="muted">Q2: bytes per language &middot; Q12: avg comment-to-code ratio</p>
+
+<section>
+  <h2>Top 10 languages by total bytes of source</h2>
+  <div class="chart-wrap"><canvas id="bytesChart"></canvas></div>
+  <table class="data">
+    <thead><tr><th>Language</th><th>Total bytes</th><th>Total files</th><th># repos</th></tr></thead>
+    <tbody>
+    {{range .Langs}}
+      <tr>
+        <td>{{.Language}}</td>
+        <td class="num">{{.TotalBytes}}</td>
+        <td class="num">{{.TotalFiles}}</td>
+        <td class="num">{{.NumRepos}}</td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>Average comment-to-code ratio (languages with &ge; 5 files)</h2>
+  <div class="chart-wrap"><canvas id="ratioChart"></canvas></div>
+  <table class="data">
+    <thead><tr>
+      <th>Language</th><th># files</th>
+      <th>Avg ratio (per file)</th><th>Overall ratio</th>
+    </tr></thead>
+    <tbody>
+    {{range .Ratios}}
+      <tr>
+        <td>{{.Language}}</td>
+        <td class="num">{{.NumFiles}}</td>
+        <td class="num">{{.AvgCommentRatio}}</td>
+        <td class="num">{{.OverallRatio}}</td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+</section>
+
+<script>
+  new Chart(document.getElementById('bytesChart'), {
+    type: 'bar',
+    data: {
+      labels: {{toJSON .ByteLabels}},
+      datasets: [{ label: 'Total bytes',
+                   data: {{toJSON .ByteValues}},
+                   backgroundColor: '#00a86b' }]
+    },
+    options: { responsive: true, plugins:{legend:{display:false}} }
+  });
+  new Chart(document.getElementById('ratioChart'), {
+    type: 'bar',
+    data: {
+      labels: {{toJSON .RatioLabels}},
+      datasets: [{ label: 'Avg comment/code ratio',
+                   data: {{toJSON .RatioValues}},
+                   backgroundColor: '#d65a31' }]
+    },
+    options: { responsive: true, plugins:{legend:{display:false}} }
+  });
+</script>
+{{template "foot" .}}

@@ -1,0 +1,39 @@
+{{template "head" .}}
+<h1>Top Contributors</h1>
+<p class="muted">Q4: top 10 contributors by total commits across all repos</p>
+
+<div class="chart-wrap"><canvas id="contribChart"></canvas></div>
+
+<table class="data">
+  <thead><tr>
+    <th>Username</th><th>Followers</th>
+    <th>Commits</th><th>Lines +</th><th>Lines &minus;</th>
+    <th># repos</th>
+  </tr></thead>
+  <tbody>
+  {{range .Contribs}}
+    <tr>
+      <td>{{.Username}}</td>
+      <td class="num">{{.Followers}}</td>
+      <td class="num">{{.Commits}}</td>
+      <td class="num">{{.Added}}</td>
+      <td class="num">{{.Deleted}}</td>
+      <td class="num">{{.ReposContributed}}</td>
+    </tr>
+  {{end}}
+  </tbody>
+</table>
+
+<script>
+  new Chart(document.getElementById('contribChart'), {
+    type: 'bar',
+    data: {
+      labels: {{toJSON .Labels}},
+      datasets: [{ label: 'Commits',
+                   data: {{toJSON .Values}},
+                   backgroundColor: '#8b5cf6' }]
+    },
+    options: { responsive: true, plugins:{legend:{display:false}} }
+  });
+</script>
+{{template "foot" .}}

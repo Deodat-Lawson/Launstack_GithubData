@@ -1,0 +1,121 @@
+============================================================
+Code Data Enrichment Engine - process.txt
+Data Extraction and Cleaning Documentation
+Timothy Lin, 601.315, tlin56@jh.edu
+============================================================
+
+1. DATA SOURCES
+---------------
+All data is extracted from the GitHub REST API (https://api.github.com).
+
+Target repositories for initial data load:
+  - https://github.com/langchain-ai/langchain
+  - https://github.com/nocodb/nocodb
+  - https://github.com/seaweedfs/seaweedfs
+
+Additional repositories discovered via the GitHub Search API:
+  - Query: "stars:>1000 language:python topic:llm" (top 20 results)
+  - Query: "stars:>1000 language:go" (top 10 results)
+  - Query: "stars:>1000 language:typescript" (top 10 results)
+
+API endpoints used:
+  - GET /repos/{owner}/{repo}               -> Repository metadata
+  - GET /repos/{owner}/{repo}/languages      -> Language breakdown (bytes)
+  - GET /repos/{owner}/{repo}/topics         -> Topic tags
+  - GET /repos/{owner}/{repo}/license        -> License info
+  - GET /repos/{owner}/{repo}/git/trees/{branch}?recursive=1  -> Full file tree
+  - GET /repos/{owner}/{repo}/contributors   -> Contributor list
+  - GET /users/{username}                    -> Contributor details
+  - GET /repos/{owner}/{repo}/contents/{path} -> File content (for imports)
+
+2. EXTRACTION PROCESS (extract_data.py)
+---------------------------------------
+The extraction script is written in Python and uses the `requests` library
+with a GitHub personal access token for authentication (to avoid rate limits).
+
+Step-by-step process:
+  a) Fetch the list of target repos from the Search API and the 3 hardcoded repos.
+  b) For each repository:
+     - Fetch repo metadata (name, description, stars, forks, created_at, default_branch)
+     - Fetch license info and normalize to SPDX identifier using the GitHub license API
+     - Fetch language breakdown (language name -> byte count)
+     - Fetch topic tags
+     - Fetch the full recursive git tree to build folder/file structure
+     - Fetch contributor list (top 100 per repo from the API)
+  c) For each contributor found, fetch their user profile for followers/public_repos.
+  d) For each source code file (filtered by extension), fetch raw content and
+     parse import/require/include statements using regex patterns per language.
+  e) Deduplicate contributors across repos by GitHub user ID.
+  f) Deduplicate libraries by (name, version, ecosystem) tuple.
+
+3. DATA CLEANING
+----------------
+The following cleaning steps are applied:
+
+a) License normalization:
+   - GitHub sometimes returns full license names instead of SPDX identifiers.
+   - A mapping dictionary converts common names to SPDX (e.g., "MIT License" -> "MIT",
+     "Apache License 2.0" -> "Apache-2.0", "GNU General Public License v3.0" -> "GPL-3.0").
+   - Repos with unrecognized licenses are assigned license_id = NULL.
+
+b) Language detection:
+   - GitHub's /languages endpoint provides byte counts per language per repo.
+   - For individual files, language is inferred from file extension using a mapping
+     (e.g., .py -> Python, .js -> JavaScript, .go -> Go, .ts -> TypeScript, .java -> Java).
+   - Files with unrecognized extensions (e.g., .lock, .cfg) are assigned language_id = NULL.
+
+c) Binary file filtering:
+   - Files with extensions like .png, .jpg, .gif, .ico, .woff, .ttf, .pdf, .zip, .tar
+     are skipped entirely (not inserted into the File table).
+   - This is detected by extension, not by content inspection.
+
+d) File content cleaning:
+   - Null bytes (0x00) are stripped from any file content before parsing imports.
+   - Files larger than 1 MB are skipped for import parsing (metadata still recorded).
+
+e) Import statement parsing:
+   - Python: regex for "import X" and "from X import Y"
+   - JavaScript/TypeScript: regex for "require('X')" and "import ... from 'X'"
+   - Go: regex for "import \"X\"" and grouped imports
+   - Java: regex for "import X.Y.Z;"
+   - Library names are normalized (e.g., "langchain.llms" -> library name "langchain")
+
+f) Contributor deduplication:
+   - Contributors appearing across multiple repos are stored once in the Contributor
+     table (keyed by GitHub user_id/username).
+   - The Contribution junction table records per-repo contribution stats.
+
+g) Folder path normalization:
+   - All folder paths use forward slashes and start from the repo root.
+   - Trailing slashes are removed.
+   - A root folder (path = "/", depth = 0) is created for each repo.
+
+4. OUTPUT FORMAT
+----------------
+The script outputs one .tsv (tab-separated values) file per table:
+  - licenses.tsv
+  - languages.tsv
+  - tags.tsv
+  - contributors.tsv
+  - repositories.tsv
+  - folders.tsv
+  - files.tsv
+  - libraries.tsv
+  - contributions.tsv
+  - file_dependencies.tsv
+  - repo_tags.tsv
+  - repo_languages.tsv
+  - contributor_languages.tsv
+
+Each .tsv file has a header row matching the column names in the database.
+NULL values are represented as \N (the MySQL LOAD DATA convention).
+All string fields are unquoted; tabs and newlines within strings are escaped.
+
+5. REPLICATION
+--------------
+To replicate the data extraction:
+  1. Install Python 3.10+ and run: pip install requests
+  2. Set the GITHUB_TOKEN environment variable to a valid personal access token.
+  3. Run: python extract_data.py
+  4. The script outputs .tsv files to the ./data/ directory.
+  5. Load into MySQL using: mysql < load.sql

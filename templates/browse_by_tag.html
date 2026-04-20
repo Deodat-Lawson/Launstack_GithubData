@@ -1,0 +1,45 @@
+{{template "head" .}}
+<h1>Browse by Tag</h1>
+<p class="muted">Q6: filter repositories by topic tag (llm, research, machine-learning, ...)</p>
+
+<form method="get" class="filter-form">
+  <label for="tag">Tag:</label>
+  <input type="text" id="tag" name="tag" value="{{.Tag}}"
+         placeholder="e.g. llm or research" list="taglist">
+  <datalist id="taglist">
+    {{range .AllTags}}<option value="{{.Name}}">{{.N}} repos</option>{{end}}
+  </datalist>
+  <button type="submit">Search</button>
+</form>
+
+{{if .Tag}}
+  {{if .Hits}}
+  <p>Found <strong>{{len .Hits}}</strong> repositories tagged
+     &ldquo;{{.Tag}}&rdquo;.</p>
+  <table class="data">
+    <thead><tr>
+      <th>Repo</th><th>Stars</th><th>Tags</th><th>Description</th>
+    </tr></thead>
+    <tbody>
+    {{range .Hits}}
+      <tr>
+        <td><a href="{{.URL}}" target="_blank" rel="noopener">{{.Name}}</a></td>
+        <td class="num">{{.Stars}}</td>
+        <td>{{.AllTags}}</td>
+        <td>{{.Description}}</td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+  {{else}}
+  <p>No repositories found with tag &ldquo;{{.Tag}}&rdquo;.</p>
+  {{end}}
+{{else}}
+  <h2>Available tags (top 30 by repo count)</h2>
+  <ul class="tag-cloud">
+    {{range .AllTags}}
+      <li><a href="?tag={{.Name}}">{{.Name}} <span class="badge">{{.N}}</span></a></li>
+    {{end}}
+  </ul>
+{{end}}
+{{template "foot" .}}
